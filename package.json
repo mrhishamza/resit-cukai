@@ -1,0 +1,1 @@
+{"name":"resit-cukai","private":true,"version":"1.0.0","type":"module","scripts":{"test":"node --test tests/unit.test.mjs && node tools/check-rules.mjs","start":"python3 -m http.server 8080"}}

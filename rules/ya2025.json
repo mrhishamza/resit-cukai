@@ -1,0 +1,1390 @@
+{
+ "schema": 1,
+ "ya": 2025,
+ "status": "in_force",
+ "statusNote": "",
+ "updated": "2026-12-26",
+ "deadlines": {
+  "employed": "2026-04-30",
+  "business": "2026-06-30"
+ },
+ "bands": [
+  [
+   5000,
+   0
+  ],
+  [
+   20000,
+   1
+  ],
+  [
+   35000,
+   3
+  ],
+  [
+   50000,
+   6
+  ],
+  [
+   70000,
+   11
+  ],
+  [
+   100000,
+   19
+  ],
+  [
+   400000,
+   25
+  ],
+  [
+   600000,
+   26
+  ],
+  [
+   2000000,
+   28
+  ],
+  [
+   null,
+   30
+  ]
+ ],
+ "nonResidentRate": 30,
+ "rebate": {
+  "upTo": 35000,
+  "self": 400,
+  "spouse": 400
+ },
+ "family": {
+  "self": 9000,
+  "disabled": 7000,
+  "spouse": 4000,
+  "spouseDisabled": 6000,
+  "kidsU18": 2000,
+  "kidsStudy": 8000,
+  "kidsDisabled": 8000,
+  "kidsDisabledStudy": 16000
+ },
+ "groups": [
+  {
+   "id": "parents",
+   "name": "Parents and grandparents",
+   "cap": 8000
+  },
+  {
+   "id": "medical",
+   "name": "Medical",
+   "cap": 10000
+  },
+  {
+   "id": "education",
+   "name": "Your own education",
+   "cap": 7000
+  },
+  {
+   "id": "lifestyle",
+   "name": "Lifestyle",
+   "cap": 2500
+  },
+  {
+   "id": "sports",
+   "name": "Sports",
+   "cap": 1000
+  },
+  {
+   "id": "green",
+   "name": "EV charging and food composting",
+   "cap": 2500
+  },
+  {
+   "id": "gifts",
+   "name": "Donations",
+   "capPct": 10
+  }
+ ],
+ "categories": [
+  {
+   "id": "life_books",
+   "name": "Books, magazines and newspapers",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self",
+    "spouse",
+    "child"
+   ],
+   "words": [
+    "popular",
+    "mph",
+    "kinokuniya",
+    "bookxcess",
+    "bookstore",
+    "buku",
+    "book",
+    "books",
+    "majalah",
+    "magazine",
+    "newspaper",
+    "akhbar",
+    "novel",
+    "ebook"
+   ],
+   "hint": "Includes e-books. Banned reading material does not count.",
+   "group": "lifestyle"
+  },
+  {
+   "id": "life_device",
+   "name": "Computer, phone or tablet",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self",
+    "spouse",
+    "child"
+   ],
+   "words": [
+    "laptop",
+    "notebook",
+    "smartphone",
+    "iphone",
+    "ipad",
+    "tablet",
+    "samsung",
+    "macbook",
+    "komputer",
+    "computer",
+    "telefon",
+    "switch",
+    "machines",
+    "all it",
+    "oppo",
+    "vivo",
+    "xiaomi",
+    "huawei",
+    "honor"
+   ],
+   "ask": "Is it for personal use, not for a business?",
+   "hint": "Accessories, warranties and repairs are not listed in the relief.",
+   "group": "lifestyle"
+  },
+  {
+   "id": "life_internet",
+   "name": "Internet bill",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self",
+    "spouse",
+    "child"
+   ],
+   "words": [
+    "unifi",
+    "tm tech",
+    "maxis",
+    "celcom",
+    "celcomdigi",
+    "digi",
+    "u mobile",
+    "time",
+    "dotcom",
+    "broadband",
+    "fibre",
+    "internet",
+    "jalur",
+    "lebar",
+    "astro"
+   ],
+   "ask": "Is the bill registered in your own name?",
+   "group": "lifestyle"
+  },
+  {
+   "id": "life_skills",
+   "name": "Hobby, language or religious course",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "course",
+    "kursus",
+    "kelas",
+    "class",
+    "bahasa",
+    "language",
+    "quran",
+    "mengaji",
+    "workshop",
+    "bengkel",
+    "music",
+    "piano"
+   ],
+   "hint": "Courses for yourself, including ones unrelated to your job.",
+   "group": "lifestyle"
+  },
+  {
+   "id": "sport_gear",
+   "name": "Sports equipment",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self",
+    "spouse",
+    "child",
+    "parent"
+   ],
+   "words": [
+    "decathlon",
+    "sports direct",
+    "al-ikhsan",
+    "racket",
+    "raket",
+    "badminton",
+    "shuttlecock",
+    "football",
+    "bola",
+    "dumbbell",
+    "yoga",
+    "bicycle",
+    "basikal",
+    "treadmill",
+    "swimming",
+    "goggles"
+   ],
+   "hint": "Sports shoes are only covered from 2027. Sports clothes and motorised bicycles are not covered.",
+   "group": "sports"
+  },
+  {
+   "id": "sport_fees",
+   "name": "Gym, court hire and competition fees",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self",
+    "spouse",
+    "child",
+    "parent"
+   ],
+   "words": [
+    "gym",
+    "gymnasium",
+    "fitness",
+    "anytime fitness",
+    "celebrity fitness",
+    "court",
+    "gelanggang",
+    "futsal",
+    "marathon",
+    "run",
+    "swimming",
+    "pool",
+    "kolam",
+    "renang",
+    "badminton"
+   ],
+   "ask": "Is it a registered gym or sports club, a sports facility, or a licensed competition?",
+   "group": "sports"
+  },
+  {
+   "id": "med_serious",
+   "name": "Serious illness treatment",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self",
+    "spouse",
+    "child"
+   ],
+   "words": [
+    "hospital",
+    "oncology",
+    "cancer",
+    "kanser",
+    "dialysis",
+    "hemodialisis",
+    "cardiac",
+    "chemotherapy",
+    "jantung",
+    "specialist",
+    "pakar"
+   ],
+   "ask": "Is it for a serious illness such as cancer, kidney failure, heart attack, stroke, leukaemia or AIDS?",
+   "hint": "Ordinary clinic visits and minor illnesses are not covered.",
+   "group": "medical"
+  },
+  {
+   "id": "med_fertility",
+   "name": "Fertility treatment",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self",
+    "spouse"
+   ],
+   "words": [
+    "fertility",
+    "ivf",
+    "iui",
+    "kesuburan"
+   ],
+   "ask": "Are you married, and is this for you or your spouse?",
+   "group": "medical"
+  },
+  {
+   "id": "med_vaccine",
+   "name": "Vaccination",
+   "kind": "relief",
+   "cap": 1000,
+   "who": [
+    "self",
+    "spouse",
+    "child"
+   ],
+   "words": [
+    "vaccine",
+    "vaccination",
+    "vaksin",
+    "influenza",
+    "hpv",
+    "pneumococcal",
+    "immunisation",
+    "suntikan",
+    "rotavirus"
+   ],
+   "hint": "Pneumococcal, HPV, influenza, rotavirus, varicella, meningococcal, Tdap and COVID-19 only.",
+   "group": "medical"
+  },
+  {
+   "id": "med_dental",
+   "name": "Dentist",
+   "kind": "relief",
+   "cap": 1000,
+   "who": [
+    "self",
+    "spouse",
+    "child"
+   ],
+   "words": [
+    "dental",
+    "dentist",
+    "pergigian",
+    "gigi",
+    "klinik",
+    "scaling",
+    "filling",
+    "tooth",
+    "braces",
+    "orthodontic"
+   ],
+   "ask": "Is it a check-up or treatment, not cosmetic work such as whitening or veneers?",
+   "group": "medical"
+  },
+  {
+   "id": "med_checkup",
+   "name": "Check-ups and home health devices",
+   "kind": "relief",
+   "cap": 1000,
+   "who": [
+    "self",
+    "spouse",
+    "child"
+   ],
+   "words": [
+    "medical check",
+    "check-up",
+    "checkup",
+    "screening",
+    "saringan",
+    "blood test",
+    "pathlab",
+    "bp",
+    "healthcare",
+    "lablink",
+    "ultrasound",
+    "mammogram",
+    "glucometer",
+    "thermometer",
+    "oximeter",
+    "blood pressure",
+    "test kit",
+    "covid",
+    "counselling",
+    "psychiatr",
+    "psycholog",
+    "omron"
+   ],
+   "hint": "Full check-ups, mental health consultations, disease screening, self-test kits, and devices such as a thermometer or blood pressure monitor.",
+   "group": "medical"
+  },
+  {
+   "id": "med_learning",
+   "name": "Support for a child with learning disabilities",
+   "kind": "relief",
+   "cap": 6000,
+   "who": [
+    "child"
+   ],
+   "words": [
+    "autism",
+    "adhd",
+    "therapy",
+    "terapi",
+    "speech therapy",
+    "occupational therapy",
+    "intervention"
+   ],
+   "ask": "Is the child 18 or younger, with a diagnosed learning disability?",
+   "group": "medical"
+  },
+  {
+   "id": "breastfeed",
+   "name": "Breastfeeding equipment",
+   "kind": "relief",
+   "cap": 1000,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "breast",
+    "pump",
+    "breast pump",
+    "medela",
+    "spectra",
+    "susu",
+    "ibu",
+    "milk storage"
+   ],
+   "ask": "Are you the mother, is the child 2 or younger, and did you not claim this last year?",
+   "hint": "Can be claimed once every 2 years."
+  },
+  {
+   "id": "par_med",
+   "name": "Medical, dental or nursing care",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "parent",
+    "grandparent"
+   ],
+   "words": [
+    "hospital",
+    "klinik",
+    "clinic",
+    "nursing",
+    "old folks",
+    "rumah jagaan",
+    "warga",
+    "emas",
+    "caregiver",
+    "physiotherapy",
+    "dental"
+   ],
+   "ask": "Has a registered doctor certified that they need this treatment or care?",
+   "hint": "Cosmetic dental work is not covered. A carer cannot be you, your spouse or your child.",
+   "group": "parents"
+  },
+  {
+   "id": "par_checkup",
+   "name": "Full check-up or vaccination",
+   "kind": "relief",
+   "cap": 1000,
+   "who": [
+    "parent",
+    "grandparent"
+   ],
+   "words": [
+    "checkup",
+    "medical check",
+    "screening",
+    "vaccine",
+    "vaksin",
+    "saringan"
+   ],
+   "group": "parents"
+  },
+  {
+   "id": "edu_degree",
+   "name": "Degree, master’s or PhD fees",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "university",
+    "universiti",
+    "kolej",
+    "college",
+    "tuition",
+    "fee",
+    "yuran",
+    "tuition",
+    "semester",
+    "mba",
+    "diploma",
+    "ouj",
+    "utm",
+    "uitm"
+   ],
+   "ask": "Is it a recognised course in Malaysia? (Below master’s level it must be in law, accounting, Islamic finance, technical, vocational, industrial, scientific or technology fields.)",
+   "hint": "Your own fees only. Fees for children are not covered here.",
+   "group": "education"
+  },
+  {
+   "id": "edu_upskill",
+   "name": "Government-recognised skills course",
+   "kind": "relief",
+   "cap": 2000,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "jpk",
+    "skm",
+    "kemahiran",
+    "upskilling",
+    "giatmara"
+   ],
+   "ask": "Is the course recognised by the Department of Skills Development?",
+   "group": "education"
+  },
+  {
+   "id": "childcare",
+   "name": "Nursery or kindergarten",
+   "kind": "relief",
+   "cap": 3000,
+   "who": [
+    "child"
+   ],
+   "words": [
+    "taska",
+    "tadika",
+    "kindergarten",
+    "nursery",
+    "childcare",
+    "daycare",
+    "transit",
+    "playschool",
+    "prasekolah"
+   ],
+   "ask": "Is it a registered centre, and is the child 6 or younger?",
+   "hint": "Only one parent can claim."
+  },
+  {
+   "id": "sspn",
+   "name": "SSPN education savings",
+   "kind": "relief",
+   "cap": 8000,
+   "who": [
+    "child"
+   ],
+   "words": [
+    "sspn",
+    "ptptn"
+   ],
+   "hint": "Deposits minus withdrawals for the year. Only one parent can claim."
+  },
+  {
+   "id": "disabled_equip",
+   "name": "Equipment for a disabled person",
+   "kind": "relief",
+   "cap": 6000,
+   "who": [
+    "self",
+    "spouse",
+    "child",
+    "parent"
+   ],
+   "words": [
+    "wheelchair",
+    "kerusi roda",
+    "hearing aid",
+    "prosthetic",
+    "artificial",
+    "limb",
+    "dialysis",
+    "machine"
+   ],
+   "ask": "Is the person registered as disabled with the Department of Social Welfare (JKM)?",
+   "hint": "For example a wheelchair, hearing aid or artificial limb. Glasses are not covered."
+  },
+  {
+   "id": "green_ev",
+   "name": "EV home charger or charging subscription",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "ev",
+    "charger",
+    "charging",
+    "gentari",
+    "chargev",
+    "jomcharge",
+    "wallbox"
+   ],
+   "ask": "Is it for your own vehicle, not a business?",
+   "group": "green"
+  },
+  {
+   "id": "green_compost",
+   "name": "Food composting machine",
+   "kind": "relief",
+   "cap": null,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "compost",
+    "composter",
+    "kompos"
+   ],
+   "ask": "Is it for your home, and not already claimed in the last 3 years?",
+   "group": "green"
+  },
+  {
+   "id": "edmed_ins",
+   "name": "Medical or education insurance",
+   "kind": "relief",
+   "cap": 4000,
+   "who": [
+    "self",
+    "spouse",
+    "child"
+   ],
+   "words": [
+    "medical card",
+    "medical insurance",
+    "hospitalisation",
+    "prudential",
+    "aia",
+    "great eastern",
+    "allianz",
+    "zurich",
+    "etiqa"
+   ],
+   "hint": "If one policy mixes life and medical cover, ask your insurer for the yearly tax statement."
+  },
+  {
+   "id": "life",
+   "name": "Life insurance or family takaful",
+   "kind": "relief",
+   "cap": 3000,
+   "who": [
+    "self",
+    "spouse"
+   ],
+   "words": [
+    "life insurance",
+    "takaful",
+    "insurans",
+    "premium",
+    "prudential",
+    "aia",
+    "great eastern",
+    "manulife",
+    "sun life",
+    "etiqa"
+   ],
+   "hint": "Extra voluntary EPF contributions also share this limit."
+  },
+  {
+   "id": "prs",
+   "name": "Private retirement scheme or deferred annuity",
+   "kind": "relief",
+   "cap": 3000,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "prs",
+    "private retirement",
+    "annuity"
+   ]
+  },
+  {
+   "id": "housing_a",
+   "name": "First home loan interest (home up to RM500,000)",
+   "kind": "relief",
+   "cap": 7000,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "housing loan",
+    "home loan",
+    "faedah pinjaman",
+    "interest",
+    "statement"
+   ],
+   "ask": "Was the purchase agreement signed from 1 Jan 2025 to 31 Dec 2027, is it your first home, and do you earn no rent from it?",
+   "hint": "Interest only, for 3 years in a row from the first year you paid interest."
+  },
+  {
+   "id": "housing_b",
+   "name": "First home loan interest (home RM500,001 to RM750,000)",
+   "kind": "relief",
+   "cap": 5000,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "housing loan"
+   ],
+   "ask": "Was the purchase agreement signed from 1 Jan 2025 to 31 Dec 2027, is it your first home, and do you earn no rent from it?",
+   "hint": "Interest only, for 3 years in a row from the first year you paid interest."
+  },
+  {
+   "id": "epf",
+   "name": "EPF contributions",
+   "kind": "relief",
+   "cap": 4000,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "kwsp",
+    "epf"
+   ],
+   "payroll": true
+  },
+  {
+   "id": "socso",
+   "name": "SOCSO and EIS contributions",
+   "kind": "relief",
+   "cap": 350,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "perkeso",
+    "socso"
+   ],
+   "payroll": true
+  },
+  {
+   "id": "don_approved",
+   "name": "Donation to an approved organisation",
+   "kind": "gift",
+   "group": "gifts",
+   "cap": null,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "derma",
+    "donation",
+    "sumbangan",
+    "tabung",
+    "foundation",
+    "yayasan",
+    "charity",
+    "mercy",
+    "unicef",
+    "wakaf"
+   ],
+   "ask": "Does the receipt show an LHDN approval number (section 44(6))?",
+   "hint": "All donations of this type share a limit of 10% of your yearly income."
+  },
+  {
+   "id": "don_gov",
+   "name": "Cash gift to the government or a local authority",
+   "kind": "gift",
+   "cap": null,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "kerajaan",
+    "government",
+    "majlis"
+   ],
+   "hint": "No limit."
+  },
+  {
+   "id": "don_library",
+   "name": "Cash gift to a library",
+   "kind": "gift",
+   "cap": 20000,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "library",
+    "perpustakaan"
+   ]
+  },
+  {
+   "id": "zakat",
+   "name": "Zakat or fitrah",
+   "kind": "rebate",
+   "cap": null,
+   "who": [
+    "self"
+   ],
+   "words": [
+    "zakat",
+    "fitrah",
+    "lzs",
+    "ppz",
+    "maips",
+    "lembaga zakat",
+    "pusat zakat"
+   ],
+   "hint": "This comes straight off your tax, ringgit for ringgit, up to the tax you owe."
+  },
+  {
+   "id": "x_food",
+   "name": "Groceries and eating out",
+   "kind": "none",
+   "why": "Food and drink are private living costs, so there is no relief.",
+   "words": [
+    "restaurant",
+    "restoran",
+    "kopitiam",
+    "cafe",
+    "kfc",
+    "mcdonald",
+    "mcdonalds",
+    "nasi",
+    "mee",
+    "teh",
+    "kopi",
+    "starbucks",
+    "tealive",
+    "pizza",
+    "burger",
+    "bakery",
+    "lotus",
+    "lotuss",
+    "aeon",
+    "mydin",
+    "giant",
+    "jaya grocer",
+    "village grocer",
+    "econsave",
+    "99 speedmart",
+    "speed mart",
+    "familymart",
+    "7-eleven",
+    "grocery",
+    "groceries",
+    "ayam",
+    "sayur",
+    "beras",
+    "susu"
+   ]
+  },
+  {
+   "id": "x_fuel",
+   "name": "Petrol, tolls and parking",
+   "kind": "none",
+   "why": "Everyday travel is private. It only counts as a business expense if you run a business and the trip was for it.",
+   "words": [
+    "petronas",
+    "shell",
+    "petron",
+    "bhpetrol",
+    "caltex",
+    "ron95",
+    "ron97",
+    "diesel",
+    "litre",
+    "toll",
+    "plus",
+    "touch n go",
+    "parking",
+    "tempat letak kereta",
+    "grab"
+   ]
+  },
+  {
+   "id": "x_clothes",
+   "name": "Clothes, shoes and beauty",
+   "kind": "none",
+   "why": "Clothing, cosmetics and personal care have no relief.",
+   "words": [
+    "uniqlo",
+    "padini",
+    "h&m",
+    "zara",
+    "shirt",
+    "baju",
+    "seluar",
+    "dress",
+    "kasut",
+    "shoes",
+    "sephora",
+    "cosmetic",
+    "lipstick",
+    "perfume",
+    "salon",
+    "haircut"
+   ]
+  },
+  {
+   "id": "x_pharmacy",
+   "name": "Over-the-counter medicine and supplements",
+   "kind": "none",
+   "why": "Ordinary medicine and vitamins are not covered. Self-test kits and devices such as a blood pressure monitor are: choose “Check-ups and home health devices”.",
+   "words": [
+    "watsons",
+    "guardian",
+    "alpro",
+    "big pharmacy",
+    "caring",
+    "vitamin",
+    "supplement",
+    "panadol",
+    "paracetamol",
+    "cough"
+   ]
+  },
+  {
+   "id": "x_glasses",
+   "name": "Spectacles and contact lenses",
+   "kind": "none",
+   "why": "Glasses and lenses are not covered, even under the equipment relief for disabled people.",
+   "words": [
+    "optical",
+    "optometrist",
+    "spectacles",
+    "contact lens",
+    "focus point",
+    "cermin"
+   ]
+  },
+  {
+   "id": "x_bills",
+   "name": "Electricity, water and phone calls",
+   "kind": "none",
+   "why": "Home utilities have no relief. Internet does: choose “Internet bill”.",
+   "words": [
+    "tnb",
+    "tenaga nasional",
+    "elektrik",
+    "electricity",
+    "air selangor",
+    "syabas",
+    "water",
+    "indah"
+   ]
+  },
+  {
+   "id": "x_hotel",
+   "name": "Hotels, flights and tour packages",
+   "kind": "none",
+   "why": "The tourism relief covers entrance fees only, not rooms, flights or packages.",
+   "words": [
+    "hotel",
+    "resort",
+    "airbnb",
+    "agoda",
+    "airasia",
+    "malaysia airlines",
+    "batik",
+    "flight",
+    "booking",
+    "homestay"
+   ]
+  },
+  {
+   "id": "x_home",
+   "name": "Furniture, appliances and home items",
+   "kind": "none",
+   "why": "General household goods have no relief.",
+   "words": [
+    "ikea",
+    "mr diy",
+    "mr. diy",
+    "harvey norman",
+    "senheng",
+    "furniture",
+    "sofa",
+    "perabot",
+    "aircond",
+    "washing machine",
+    "fridge"
+   ]
+  },
+  {
+   "id": "x_other",
+   "name": "Something else",
+   "kind": "none",
+   "why": "Nothing in the tax rules covers this kind of personal spending.",
+   "words": []
+  }
+ ],
+ "business": {
+  "expenses": [
+   {
+    "id": "b_stock",
+    "name": "Stock and raw materials",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Goods you resell or use to make what you sell.",
+    "words": [
+     "stock",
+     "wholesale",
+     "borong",
+     "bahan",
+     "supplier",
+     "packaging",
+     "carton"
+    ]
+   },
+   {
+    "id": "b_rent",
+    "name": "Shop or office rent",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Rent for the place you work from. For a home office, claim only the business share.",
+    "words": [
+     "sewa",
+     "rental",
+     "rent",
+     "tenancy"
+    ]
+   },
+   {
+    "id": "b_wages",
+    "name": "Staff pay, EPF and SOCSO",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Pay for staff. Your own salary or drawings do not count. Employer EPF is allowed up to 19% of pay.",
+    "words": [
+     "gaji",
+     "salary",
+     "wages",
+     "kwsp",
+     "perkeso"
+    ]
+   },
+   {
+    "id": "b_util",
+    "name": "Electricity, water, phone and internet",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Claim only the business share.",
+    "words": [
+     "tnb",
+     "tenaga",
+     "elektrik",
+     "air",
+     "selangor",
+     "unifi",
+     "maxis",
+     "celcom",
+     "digi",
+     "internet"
+    ]
+   },
+   {
+    "id": "b_travel",
+    "name": "Petrol, toll, parking and business trips",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Business trips only. Travel between home and work is private.",
+    "words": [
+     "petronas",
+     "shell",
+     "petron",
+     "petrol",
+     "diesel",
+     "toll",
+     "parking",
+     "grab",
+     "flight",
+     "hotel"
+    ]
+   },
+   {
+    "id": "b_vehicle",
+    "name": "Vehicle repairs, road tax and insurance",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Claim only the business share.",
+    "words": [
+     "tayar",
+     "tyre",
+     "bengkel",
+     "workshop",
+     "servis",
+     "road tax",
+     "jpj",
+     "minyak"
+    ]
+   },
+   {
+    "id": "b_market",
+    "name": "Advertising and marketing",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Ads, signboards, printing and your website.",
+    "words": [
+     "facebook",
+     "meta",
+     "google",
+     "ads",
+     "iklan",
+     "banner",
+     "printing",
+     "percetakan",
+     "signboard"
+    ]
+   },
+   {
+    "id": "b_soft",
+    "name": "Software, domain and hosting",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Subscriptions used for the business.",
+    "words": [
+     "hosting",
+     "domain",
+     "subscription",
+     "software",
+     "adobe",
+     "microsoft",
+     "canva",
+     "shopify",
+     "server"
+    ]
+   },
+   {
+    "id": "b_repair",
+    "name": "Repairs and maintenance",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Fixing things back to how they were. Improvements count as assets.",
+    "words": [
+     "repair",
+     "baiki",
+     "maintenance",
+     "paint",
+     "servis"
+    ]
+   },
+   {
+    "id": "b_prof",
+    "name": "Accounting, legal and bank charges",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Accounting and routine business fees. Loan repayments do not count, but interest does.",
+    "words": [
+     "accountant",
+     "audit",
+     "legal",
+     "peguam",
+     "bank charge",
+     "interest"
+    ]
+   },
+   {
+    "id": "b_ins",
+    "name": "Business insurance",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Fire, burglary and similar cover for the business.",
+    "words": [
+     "insurance",
+     "takaful",
+     "insurans"
+    ]
+   },
+   {
+    "id": "b_staff",
+    "name": "Food and events for staff",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "Meals and events provided to your employees are fully deductible.",
+    "words": [
+     "staff",
+     "jamuan",
+     "annual",
+     "dinner"
+    ]
+   },
+   {
+    "id": "b_entertain",
+    "name": "Entertaining clients",
+    "kind": "expense",
+    "pct": 50,
+    "hint": "Meals and gifts for clients are generally only half deductible.",
+    "words": [
+     "restaurant",
+     "restoran",
+     "cafe",
+     "golf",
+     "hamper",
+     "client",
+     "dinner"
+    ]
+   },
+   {
+    "id": "b_other",
+    "name": "Other business cost",
+    "kind": "expense",
+    "pct": 100,
+    "hint": "It must be spent wholly and only to earn your business income.",
+    "words": []
+   }
+  ],
+  "assets": [
+   {
+    "id": "a_small",
+    "name": "Small item up to RM2,000",
+    "kind": "asset",
+    "small": true,
+    "hint": "Fully claimed in the year you buy it, within the yearly limit.",
+    "words": [
+     "printer",
+     "kerusi",
+     "chair",
+     "calculator"
+    ]
+   },
+   {
+    "id": "a_ict",
+    "name": "Computer or ICT equipment",
+    "kind": "asset",
+    "first": 20,
+    "yearly": 40,
+    "hint": "Claimed over 2 years.",
+    "words": [
+     "laptop",
+     "computer",
+     "komputer",
+     "macbook",
+     "server",
+     "monitor"
+    ]
+   },
+   {
+    "id": "a_vehicle",
+    "name": "Vehicle",
+    "kind": "asset",
+    "first": 20,
+    "yearly": 20,
+    "ask": "Was it new, and did it cost RM150,000 or less?",
+    "capYes": 100000,
+    "capNo": 50000,
+    "hint": "Claimed over 4 years. For a private-type vehicle the cost is capped at RM50,000, or RM100,000 if it was new and cost RM150,000 or less.",
+    "words": [
+     "proton",
+     "perodua",
+     "toyota",
+     "honda",
+     "van",
+     "lorry",
+     "motosikal"
+    ]
+   },
+   {
+    "id": "a_machine",
+    "name": "Plant and machinery",
+    "kind": "asset",
+    "first": 20,
+    "yearly": 14,
+    "hint": "Claimed over 6 years.",
+    "words": [
+     "mesin",
+     "machine",
+     "oven",
+     "generator",
+     "compressor"
+    ]
+   },
+   {
+    "id": "a_office",
+    "name": "Office furniture and fittings",
+    "kind": "asset",
+    "first": 20,
+    "yearly": 10,
+    "hint": "Claimed over 8 years.",
+    "words": [
+     "desk",
+     "meja",
+     "furniture",
+     "cabinet",
+     "shelf",
+     "rak",
+     "ikea"
+    ]
+   }
+  ],
+  "none": [
+   {
+    "id": "bx_fine",
+    "name": "Fines and penalties",
+    "kind": "none",
+    "why": "Fines, summonses and penalties are not deductible.",
+    "words": [
+     "saman",
+     "summons",
+     "fine",
+     "penalty",
+     "kompaun"
+    ]
+   },
+   {
+    "id": "bx_private",
+    "name": "Personal spending",
+    "kind": "none",
+    "why": "Private spending is not deductible, even when paid from the business account.",
+    "words": []
+   },
+   {
+    "id": "bx_tax",
+    "name": "Income tax payments",
+    "kind": "none",
+    "why": "Paying your own income tax is not a business expense.",
+    "words": [
+     "lhdn",
+     "hasil",
+     "income tax",
+     "cp500"
+    ]
+   }
+  ],
+  "small": {
+   "each": 2000,
+   "year": 20000
+  }
+ },
+ "changes": [
+  "Relief for first home loan interest",
+  "Medical and education insurance rises to RM4,000",
+  "Grandparents are now covered",
+  "Higher reliefs for disabled people"
+ ],
+ "sources": [
+  {
+   "title": "Ministry of Finance: Tax Measures, Budget 2025",
+   "url": "https://belanjawan.mof.gov.my/pdf/belanjawan2025/ucapan/tax-measure.pdf"
+  },
+  {
+   "title": "Ministry of Finance: Tax Measures, Budget 2027 (states the current rates and reliefs)",
+   "url": "https://belanjawan.mof.gov.my/pdf/belanjawan2027/ucapan/tax-measures.pdf"
+  },
+  {
+   "title": "LHDN: Tax reliefs",
+   "url": "https://www.hasil.gov.my/en/individual/individual-life-cycle/income-declaration/tax-reliefs/"
+  },
+  {
+   "title": "LHDN: Public Ruling 5/2026, gifts and allowable deductions",
+   "url": "https://www.hasil.gov.my/wp-content/uploads/20261104-PR-5_Taxation-Of-A-Resident-Individualpart-I-Gifts-Or-Contributions-And-Allowable-Deductions.pdf"
+  },
+  {
+   "title": "LHDN: Form B explanatory notes 2025",
+   "url": "https://www.hasil.gov.my/wp-content/uploads/explanatorynotes_b2025_1.pdf"
+  },
+  {
+   "title": "LHDN: Public Ruling 4/2015, entertainment expenses",
+   "url": "https://www.hasil.gov.my/wp-content/uploads/PR_4_2015.pdf"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "schema": 1,
+ "checked": "2026-12-26",
+ "keepYears": 7,
+ "years": [
+  {
+   "ya": 2025,
+   "file": "ya2025.json",
+   "rev": 1
+  },
+  {
+   "ya": 2026,
+   "file": "ya2026.json",
+   "rev": 1
+  },
+  {
+   "ya": 2027,
+   "file": "ya2027.json",
+   "rev": 1
+  }
+ ]
+}
