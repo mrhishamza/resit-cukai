@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { taxOn, compute, savedByReceipts, verdict, keepUntil, isExpired, assetAllowance, assetLastYear } from '../js/tax.js';
+import { taxOn, compute, savedByReceipts, verdict, keepUntil, isExpired, limits, whatIf, assetAllowance, assetLastYear } from '../js/tax.js';
 import { findDate, findTotal, findShop, suggest, parseReceipt } from '../js/parse.js';
 
 const R = Object.fromEntries([2025, 2026, 2027].map(y => [y, JSON.parse(fs.readFileSync(new URL(`../rules/ya${y}.json`, import.meta.url)))]));
@@ -82,6 +82,16 @@ test('small items stop at the yearly limit', () => {
 });
 test('non-resident pays the flat rate with no reliefs', () => {
   assert.equal(run(2026, { work: 'employed', resident: false }, { salary: 5000 }, [rc('life_books', 500)]).tax, 18000);
+});
+test('planning: tax falls by the planned amount, limits hold, real figures stay', () => {
+  const input = { rules: R[2026], rulesFor, profile: emp, data: { salary: 5000 }, receipts: [rc('life_books', 500)] }; // taxed income 46,500
+  assert.deepEqual(whatIf(input, {}), { spend: 0, now: 1290, then: 1290, saves: 0, rate: 6 });
+  assert.equal(whatIf(input, { lifestyle: 1000 }).saves, 60);
+  assert.equal(whatIf(input, { lifestyle: 9999, sports: -5, nonsense: 100 }).spend, 2000);
+  assert.equal(whatIf(input, { medical: 10000, lifestyle: 2000 }).then, 185); // 34,500 left: 585 less the RM400 rebate
+  assert.equal(compute(input).tax, 1290);
+  assert.ok(!limits(input).some(n => ['epf', 'socso', 'gifts'].includes(n.id)));
+  assert.equal(whatIf({ ...input, profile: { work: 'employed', resident: false } }, { lifestyle: 1000 }).saves, 0);
 });
 test('tax saved by receipts', () => {
   assert.equal(savedByReceipts({ rules: R[2026], rulesFor, profile: emp, data: { salary: 5000 }, receipts: [rc('life_books', 1000)] }), 60);

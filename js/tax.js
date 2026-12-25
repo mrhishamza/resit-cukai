@@ -85,7 +85,7 @@ export function assetLastYear(rules, r) {
 export const yaOf = r => +String(r.date).slice(0, 4);
 
 // data = { salary (monthly), bonus, other, sales, otherExpenses, otherAllowances, paid, manual: {catId: amount} }
-export function compute({ rules, rulesFor = () => rules, profile, data, receipts }) {
+export function compute({ rules, rulesFor = () => rules, profile, data, receipts, extraRelief = 0 }) {
   const n = v => Math.max(0, +v || 0);
   const ya = rules.ya, runsBiz = profile.work !== 'employed', hasJob = profile.work !== 'business';
   const mine = receipts.filter(r => yaOf(r) === ya);
@@ -129,7 +129,7 @@ export function compute({ rules, rulesFor = () => rules, profile, data, receipts
     const claim = usable.find(m => m.id === id) || mine.find(r => r.id === id);
     return t + (findCategory(rules, claim.cat).kind === kind ? v : 0);
   }, 0));
-  const gifts = sumKind('gift'), spending = sumKind('relief'), zakat = sumKind('rebate');
+  const gifts = sumKind('gift'), spending = sen(sumKind('relief') + (resident ? n(extraRelief) : 0)), zakat = sumKind('rebate');
 
   const family = [];
   if (resident) {
@@ -158,6 +158,19 @@ export function compute({ rules, rulesFor = () => rules, profile, data, receipts
     band: resident ? bandOf(chargeable, rules.bands) : { rate: rules.nonResidentRate, index: -1 },
     used: a.used, counted, epfEstimated: manual.some(m => m.estimated),
   };
+}
+
+// Everything with a fixed yearly limit that a purchase can use, with what is already claimed.
+export function limits(input) {
+  const { rules } = input, used = compute(input).used;
+  return [...rules.groups, ...rules.categories.filter(c => !c.group && c.kind === 'relief' && !c.payroll)].filter(n => n.cap)
+    .map(n => ({ ...n, used: used[n.id] || 0, left: sen(Math.max(0, n.cap - (used[n.id] || 0))) }));
+}
+// "What if I buy this?" plan = { limitId: amount }. Nothing here changes the real figures.
+export function whatIf(input, plan = {}) {
+  const spend = sen(limits(input).reduce((t, n) => t + Math.min(n.left, Math.max(0, +plan[n.id] || 0)), 0));
+  const now = compute(input), then = compute({ ...input, extraRelief: spend });
+  return { spend, now: now.tax, then: then.tax, saves: sen(now.tax - then.tax), rate: then.band.rate };
 }
 
 // Tax saved by this year's receipts: the same sum with and without them.
