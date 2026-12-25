@@ -7,7 +7,7 @@ A phone app for Malaysian personal income tax. Snap a receipt and it tells you w
 - Reads the shop, date and total from a photo, on the phone itself.
 - Checks the receipt against the reliefs and limits for that tax year (2025, 2026 and 2027 are included).
 - Estimates tax from salary, bonus, business profit and family details, and shows your tax band and what is left before the next one.
-- Lets you plan: slide a bar on the home screen to see how a purchase would change your tax for the year.
+- Lets you plan: each bar on the home screen has a fixed point for what is claimed and a movable one for what you plan to spend, including donations, zakat and business costs, with the tax for the year updating live.
 - Keeps receipts on the phone, with backup to Google Drive or a ZIP file, and sharing to WhatsApp or Telegram.
 - Deletes receipts after 7 years, counted from the end of the year the return is filed, as LHDN does. Equipment receipts stay until 7 years after their last allowance claim.
 

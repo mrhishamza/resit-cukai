@@ -85,7 +85,7 @@ export function assetLastYear(rules, r) {
 export const yaOf = r => +String(r.date).slice(0, 4);
 
 // data = { salary (monthly), bonus, other, sales, otherExpenses, otherAllowances, paid, manual: {catId: amount} }
-export function compute({ rules, rulesFor = () => rules, profile, data, receipts, extraRelief = 0 }) {
+export function compute({ rules, rulesFor = () => rules, profile, data, receipts, extra = {} }) {
   const n = v => Math.max(0, +v || 0);
   const ya = rules.ya, runsBiz = profile.work !== 'employed', hasJob = profile.work !== 'business';
   const mine = receipts.filter(r => yaOf(r) === ya);
@@ -95,14 +95,14 @@ export function compute({ rules, rulesFor = () => rules, profile, data, receipts
   let expenses = 0, allowances = 0, smallUsed = 0;
   const counted = new Map();
   if (runsBiz) {
-    expenses = n(data.otherExpenses);
+    expenses = n(data.otherExpenses) + n(extra.expense);
     for (const r of mine) {
       const c = findCategory(rules, r.cat);
       if (c?.kind !== 'expense') continue;
       const v = sen(r.amount * (r.share ?? 100) / 100 * c.pct / 100);
       expenses += v; counted.set(r.id, v);
     }
-    allowances = n(data.otherAllowances);
+    allowances = n(data.otherAllowances) + n(extra.allowance);
     for (const r of receipts) {
       const rr = rulesFor(yaOf(r)), c = rr && findCategory(rr, r.cat);
       if (c?.kind !== 'asset' || eligibility(rr, r, profile).state !== 'yes') continue;
@@ -129,7 +129,9 @@ export function compute({ rules, rulesFor = () => rules, profile, data, receipts
     const claim = usable.find(m => m.id === id) || mine.find(r => r.id === id);
     return t + (findCategory(rules, claim.cat).kind === kind ? v : 0);
   }, 0));
-  const gifts = sumKind('gift'), spending = sen(sumKind('relief') + (resident ? n(extraRelief) : 0)), zakat = sumKind('rebate');
+  const cappedGifts = rules.groups.find(g => g.capPct != null);
+  const gifts = sen(sumKind('gift') + n(extra.gift) + Math.min(n(extra.cappedGift), Math.max(0, capOf(cappedGifts, aggregate) - (a.used[cappedGifts.id] || 0))));
+  const spending = sen(sumKind('relief') + (resident ? n(extra.relief) : 0)), zakat = sen(sumKind('rebate') + (resident ? n(extra.zakat) : 0));
 
   const family = [];
   if (resident) {
@@ -153,24 +155,41 @@ export function compute({ rules, rulesFor = () => rules, profile, data, receipts
   const tax = sen(gross - rebates);
   return {
     ya, employment, other, business, adjusted, expenses: sen(expenses), allowances: sen(allowances), allowanceUsed,
-    allowanceForward: sen(allowances - allowanceUsed), loss, aggregate, gifts, spending, zakat, family, familyTotal, chargeable, gross,
+    allowanceForward: sen(allowances - allowanceUsed), loss, aggregate, gifts, spending, zakat, family, familyTotal, chargeable, gross, lowIncome, smallUsed: sen(smallUsed),
     rebates, tax, paid: n(data.paid), balance: sen(tax - n(data.paid)),
     band: resident ? bandOf(chargeable, rules.bands) : { rate: rules.nonResidentRate, index: -1 },
     used: a.used, counted, epfEstimated: manual.some(m => m.estimated),
   };
 }
 
-// Everything with a fixed yearly limit that a purchase can use, with what is already claimed.
+// A first home is either in one price range or the other, never both.
+export const oneOf = { housing_a: 'housing_b', housing_b: 'housing_a' };
+// Every bar on the planning screen: what is claimed (used), the most that can count (cap), and what is left.
 export function limits(input) {
-  const { rules } = input, used = compute(input).used;
-  return [...rules.groups, ...rules.categories.filter(c => !c.group && c.kind === 'relief' && !c.payroll)].filter(n => n.cap)
-    .map(n => ({ ...n, used: used[n.id] || 0, left: sen(Math.max(0, n.cap - (used[n.id] || 0))) }));
+  const { rules, profile } = input, t = compute(input), out = [];
+  const add = (n, cap, used, type) => { if (cap > 0) out.push({ id: n.id, name: n.name, cap: sen(cap), used: sen(Math.min(used, cap)), left: sen(Math.max(0, cap - used)), type }); };
+  if (profile.work !== 'employed') {
+    add({ id: 'biz_cost', name: 'Business costs' }, Math.max(+input.data.sales || 0, t.expenses), t.expenses, 'expense');
+    add({ id: 'biz_small', name: 'Small business equipment' }, rules.business.small.year, t.smallUsed, 'allowance');
+  }
+  for (const g of rules.groups) add(g, capOf(g, t.aggregate), t.used[g.id] || 0, g.capPct != null ? 'cappedGift' : 'relief');
+  for (const c of rules.categories) {
+    if (c.group || (c.payroll && c.id !== 'epf')) continue;
+    const used = t.used[c.id] || 0;
+    if (t.used[oneOf[c.id]] > 0) continue;
+    if (c.kind === 'relief') add(c, c.cap, used, 'relief');
+    // Zakat can only cancel tax that is owed. A gift without a limit can at most cancel all income.
+    if (c.kind === 'rebate') add(c, Math.max(0, t.gross - Math.min(t.gross, t.lowIncome)), used, 'zakat');
+    if (c.kind === 'gift') add(c, c.cap ?? t.aggregate, used, 'gift');
+  }
+  return out;
 }
-// "What if I buy this?" plan = { limitId: amount }. Nothing here changes the real figures.
+// "What if I spend this?" plan = { barId: amount }. Nothing here changes the real figures.
 export function whatIf(input, plan = {}) {
-  const spend = sen(limits(input).reduce((t, n) => t + Math.min(n.left, Math.max(0, +plan[n.id] || 0)), 0));
-  const now = compute(input), then = compute({ ...input, extraRelief: spend });
-  return { spend, now: now.tax, then: then.tax, saves: sen(now.tax - then.tax), rate: then.band.rate };
+  const extra = {}; let spend = 0;
+  for (const n of limits(input)) { const v = Math.min(n.left, Math.max(0, +plan[n.id] || 0)); extra[n.type] = (extra[n.type] || 0) + v; spend += v; }
+  const now = compute(input), then = compute({ ...input, extra });
+  return { spend: sen(spend), now: now.tax, then: then.tax, saves: sen(now.tax - then.tax), rate: then.band.rate };
 }
 
 // Tax saved by this year's receipts: the same sum with and without them.

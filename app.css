@@ -74,13 +74,19 @@ dialog header{display:flex;align-items:center;justify-content:space-between;gap:
 #plan{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;background:light-dark(var(--on),#2f2a1d);color:#fff;border-radius:18px;padding:12px 18px;display:grid;gap:4px;font-size:15px}
 #plan small{color:#d8d0b8}#plan .link{min-height:36px;color:var(--sun)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair span{display:grid}.pair b{font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}.pair span:last-child b{color:var(--sun)}
-.lim{padding:10px 0;border-bottom:1px solid var(--line)}.lim .meter{padding:4px 0}
-.slide{display:grid;grid-template-columns:1fr 118px;gap:14px;align-items:center}
-.slide label{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding-inline-start:10px;color:var(--soft)}
-.slide label input{border:0;min-height:44px;padding:0 8px;background:none;color:var(--ink);font-weight:650}
-input[type=range]{appearance:none;-webkit-appearance:none;min-height:44px;border:0;padding:0;background:none;touch-action:pan-y;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;border:1px solid var(--line);background:linear-gradient(to right,var(--sun) var(--p),var(--fill) var(--p))}
-input[type=range]::-moz-range-track{height:12px;border-radius:9px;border:1px solid var(--line);background:linear-gradient(to right,var(--sun) var(--p),var(--fill) var(--p))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--sun);border:3px solid var(--on);box-shadow:0 1px 4px #0005}
-input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--sun);border:3px solid var(--on)}
-.meter>span:first-child small{flex:none}
+.lim{--k:28px;--a:light-dark(#17140c,#f6f1e1);padding:8px 0 2px}
+.lim>button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;min-height:34px;text-align:start}
+.lim>button>b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lim small{flex:none;font-variant-numeric:tabular-nums}.lim small b{color:var(--ink)}
+.lim.none{--a:var(--sun)}
+.track{position:relative;height:36px}
+.track input,.still{position:absolute;inset:0;width:100%;height:36px;margin:0}
+.still::before{content:'';position:absolute;inset:12px 0;border-radius:9px;border:1px solid var(--line);background:linear-gradient(to right,var(--a) calc(14px + (100% - var(--k))*var(--u)),var(--fill) 0)}
+.actual,.thumb2{border-radius:50%;pointer-events:none}
+.actual{width:14px;height:14px;background:light-dark(#17140c,#f6f1e1);box-shadow:0 0 0 2px light-dark(#fff,#17140c)}
+.track .actual{position:absolute;top:11px;left:calc(7px + (100% - var(--k))*var(--u))}
+.key{display:flex;gap:20px;font-size:15px}.key span{display:flex;align-items:center;gap:8px}.thumb2{width:20px;height:20px;background:var(--sun);border:3px solid var(--on);box-shadow:0 0 0 1px var(--line)}
+input[type=range]:not(#_){appearance:none;-webkit-appearance:none;min-height:0;border:0;padding:0;background:none;touch-action:pan-y;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line);background:linear-gradient(to right,var(--a) calc(14px + (100% - var(--k))*var(--u)),var(--sun) 0 calc(14px + (100% - var(--k))*var(--p)),var(--fill) 0)}
+input[type=range]::-moz-range-track{height:12px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line);background:linear-gradient(to right,var(--a) calc(14px + (100% - var(--k))*var(--u)),var(--sun) 0 calc(14px + (100% - var(--k))*var(--p)),var(--fill) 0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:28px;height:28px;margin-top:-8px;border-radius:50%;background:var(--sun);border:3px solid var(--on);box-shadow:0 0 0 1px var(--line)}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;border-radius:50%;background:var(--sun);border:3px solid var(--on)}

@@ -90,8 +90,25 @@ test('planning: tax falls by the planned amount, limits hold, real figures stay'
   assert.equal(whatIf(input, { lifestyle: 9999, sports: -5, nonsense: 100 }).spend, 2000);
   assert.equal(whatIf(input, { medical: 10000, lifestyle: 2000 }).then, 185); // 34,500 left: 585 less the RM400 rebate
   assert.equal(compute(input).tax, 1290);
-  assert.ok(!limits(input).some(n => ['epf', 'socso', 'gifts'].includes(n.id)));
   assert.equal(whatIf({ ...input, profile: { work: 'employed', resident: false } }, { lifestyle: 1000 }).saves, 0);
+});
+test('planning donations, zakat, EPF and business', () => {
+  const input = { rules: R[2026], rulesFor, profile: emp, data: { salary: 5000 }, receipts: [] }, bar = (i, id) => limits(i).find(n => n.id === id); // tax 1,320 on 47,000
+  assert.equal(bar(input, 'gifts').cap, 6000); assert.equal(whatIf(input, { gifts: 1000 }).saves, 60);
+  assert.equal(bar(input, 'zakat').cap, 1320); assert.equal(whatIf(input, { zakat: 500 }).saves, 500); assert.equal(whatIf(input, { zakat: 9999 }).then, 0);
+  // 2,500 off income first (1,170 left), so RM1,320 zakat can cancel only what remains
+  assert.equal(whatIf(input, { zakat: 1320, lifestyle: 2500 }).then, 0);
+  assert.equal(bar(input, 'epf').left, 0); assert.equal(bar({ ...input, profile: biz, data: { sales: 60000 } }, 'epf').left, 4000);
+  assert.equal(whatIf(input, { don_library: 1000 }).saves, 60); assert.equal(bar(input, 'don_gov').cap, 60000);
+  const b = { ...input, profile: biz, data: { sales: 60000, otherExpenses: 10000 } }; // 50,000 - 9,000 = 41,000 at 6%
+  assert.deepEqual([bar(b, 'biz_cost').used, bar(b, 'biz_cost').cap], [10000, 60000]);
+  assert.equal(whatIf(b, { biz_cost: 1000 }).saves, 60); assert.equal(whatIf(b, { biz_small: 2000 }).saves, 120);
+  assert.ok(!bar(input, 'biz_cost') && !bar(input, 'socso'));
+  assert.ok(bar(input, 'housing_a') && bar(input, 'housing_b'));
+  const home = { ...input, data: { salary: 5000, manual: { housing_a: 1000 } } };
+  assert.ok(bar(home, 'housing_a') && !bar(home, 'housing_b')); // only one can apply
+  // extra costs shrink income, and with it the 10% donation limit
+  assert.equal(compute({ ...b, extra: { expense: 20000, cappedGift: 5000 } }).gifts, 3000);
 });
 test('tax saved by receipts', () => {
   assert.equal(savedByReceipts({ rules: R[2026], rulesFor, profile: emp, data: { salary: 5000 }, receipts: [rc('life_books', 1000)] }), 60);

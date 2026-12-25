@@ -1,6 +1,6 @@
 import { store } from './store.js';
 import { loadRules } from './rules.js';
-import { compute, limits, whatIf, savedByReceipts, verdict, eligibility, findCategory, keepUntil, isExpired, yaOf, sen } from './tax.js';
+import { compute, limits, whatIf, oneOf, savedByReceipts, verdict, eligibility, findCategory, keepUntil, isExpired, yaOf, sen } from './tax.js';
 import { parseReceipt, suggest } from './parse.js';
 import { prepare, read } from './image.js';
 import { zip, unzip } from './zip.js';
@@ -66,42 +66,47 @@ function notices() {
 // ---------- planning sliders ----------
 const planOf = ya => S.plans[ya] || {};
 const savePlan = () => store.set('plans', S.plans);
-const stepOf = left => left > 1500 ? 50 : 10;
+const stepOf = cap => cap > 30000 ? 100 : cap > 1500 ? 50 : 10;
 const canPlan = () => S.ya >= +localDate().slice(0, 4) && S.profile.resident !== false;
 function planHtml() {
   const w = whatIf(input(S.ya), planOf(S.ya)), income = compute(input(S.ya)).aggregate > 0;
   if (!income) return '<p>Add your income to see how your plans change your tax.</p><button class="link" data-tab="tax">Add my income</button>';
-  const msg = !w.now ? 'You owe no tax at this income, so spending more would not save tax.' : !w.spend ? `Move a bar to see your ${S.ya} tax change.`
-    : `Spending ${rm(w.spend)} saves you ${rm(w.saves)} in tax.${w.then ? '' : ' Your tax is now RM0, so spending more would save nothing.'}`;
-  return `<div class="pair"><span><small>Tax now</small><b>${rm(w.now)}</b></span><span><small>With this plan</small><b>${rm(w.then)}</b></span></div><p>${msg}</p>${w.spend ? '<button class="link" data-act="plan-reset">Clear my plan</button>' : ''}`;
+  const msg = !w.now ? 'You owe no tax at this income, so spending more would not save tax.' : !w.spend ? `Slide a yellow point to plan. Pay by 31 Dec ${S.ya} for it to count.`
+    : `Spending ${rm(w.spend)} saves you ${rm(Math.round(w.now) - Math.round(w.then))} in tax.${w.then ? '' : ' Your tax is now RM0, so spending more would save nothing.'}`;
+  return `<div class="pair"><span><small>Tax now</small><b>${rm(Math.round(w.now))}</b></span><span><small>With this plan</small><b>${rm(Math.round(w.then))}</b></span></div><p>${msg}</p>${w.spend ? '<button class="link" data-act="plan-reset">Clear my plan</button>' : ''}`;
 }
+const BARS = ['biz_cost', 'biz_small', 'lifestyle', 'medical', 'sports', 'parents', 'education', 'tourism', 'gifts', 'zakat'];
+// Names short enough to stay on one line on a small phone.
+const SHORT = { green: 'EV charging and CCTV', childcare: 'Childcare', disabled_equip: 'Disability equipment', tourism: 'Attraction tickets', edmed_ins: 'Medical insurance', life: 'Life insurance', prs: 'Private retirement (PRS)', housing_a: 'Home loan (to 500k)', housing_b: 'Home loan (to 750k)', don_gov: 'Gift to government', biz_small: 'Business equipment', socso_extra: 'Voluntary SOCSO' };
+const barText = (n, v) => (v ? `<b>+${rm(v)}</b> ` : '') + (n.left - v > 0.004 ? rm(sen(n.left - v)) + ' left' : v ? '(max)' : 'Limit reached');
+// One bar, two points: black = claimed (fixed), yellow = plan (moves).
 function limitRow(n) {
-  const head = `<button class="meter" data-act="limit" data-id="${n.id}"><span><b>${esc(n.name)}</b><small>${n.left ? rm(n.left) + ' left' : 'Limit reached'}</small></span>${n.used || !canPlan() ? `<span class="bar"><i style="width:${n.used / n.cap * 100}%"></i></span>` : ''}</button>`;
-  if (!canPlan() || !n.left) return `<div class="lim">${head}</div>`;
-  const low = rulesFor(S.ya).categories.find(c => c.group === n.id && c.cap && c.cap < n.cap);
-  const v = Math.min(n.left, planOf(S.ya)[n.id] || 0);
-  return `<div class="lim">${head}<div class="slide"><input type="range" id="p-${n.id}" data-plan="${n.id}" min="0" max="${n.left}" step="${stepOf(n.left)}" value="${v}" style="--p:${v / n.left * 100}%" aria-label="Plan to spend on ${esc(n.name)}" aria-valuetext="${rm(v)}"><label><span>RM</span><input id="pn-${n.id}" data-plannum="${n.id}" inputmode="decimal" autocomplete="off" placeholder="0" value="${v || ''}" aria-label="Amount to spend on ${esc(n.name)}"></label></div>${low ? `<small>Some items have a lower limit, such as ${esc(low.name.toLowerCase())} (${rm(low.cap)}). Tap the name for details.</small>` : ''}</div>`;
+  const v = Math.min(n.left, planOf(S.ya)[n.id] || 0), move = canPlan() && n.left > 0;
+  return `<div class="lim${n.used ? '' : ' none'}" id="b-${n.id}" style="--u:${n.used / n.cap};--p:${(n.used + v) / n.cap}"><button data-act="limit" data-id="${n.id}"><b>${esc(SHORT[n.id] || n.name)}</b><small id="t-${n.id}">${barText(n, v)}</small></button>
+  <div class="track">${move ? `<input type="range" id="p-${n.id}" data-plan="${n.id}" min="0" max="${n.cap}" step="any" value="${n.used + v}" aria-label="Plan for ${esc(n.name)}" aria-valuetext="${rm(v)} planned, ${rm(n.used)} claimed">` : '<span class="still"></span>'}<i class="actual"></i></div></div>`;
 }
-function setPlan(id, value, from) {
+function setPlan(id, value) {
   const n = limits(input(S.ya)).find(x => x.id === id); if (!n) return;
-  let v = Math.min(n.left, Math.max(0, value || 0));
-  if (from === 'range' && n.left - v < stepOf(n.left)) v = n.left; // the last step reaches the exact limit
+  const v = sen(Math.min(n.left, Math.max(0, value || 0)));
   S.plans[S.ya] = { ...planOf(S.ya), [id]: v };
-  const r = $('#p-' + id), box = $('#pn-' + id);
-  if (from !== 'range') r.value = v;
-  if (from !== 'number') box.value = v || '';
-  r.style.setProperty('--p', v / n.left * 100 + '%'); r.setAttribute('aria-valuetext', rm(v));
-  $('#plan').innerHTML = planHtml();
+  if (v && planOf(S.ya)[oneOf[id]]) setPlan(oneOf[id], 0);
+  const r = $('#p-' + id);
+  if (r) { r.value = n.used + v; r.setAttribute('aria-valuetext', `${rm(v)} planned, ${rm(n.used)} claimed`); $('#b-' + id).style.setProperty('--p', (n.used + v) / n.cap); $('#t-' + id).innerHTML = barText(n, v); $('#plan').innerHTML = planHtml(); }
+  return v;
+}
+function slidePlan(id, at) { // round to handy steps, but let the end of the bar reach the exact limit
+  const n = limits(input(S.ya)).find(x => x.id === id), st = stepOf(n.cap);
+  setPlan(id, at >= n.cap - st / 2 ? n.left : Math.round((at - n.used) / st) * st);
 }
 function home() {
-  const i = input(S.ya), t = compute(i), saved = savedByReceipts(i), hasIncome = t.aggregate > 0 || t.loss > 0, all = limits(i).sort((a, b) => (b.used > 0) - (a.used > 0) || b.used / b.cap - a.used / a.cap), top = all.slice(0, S.allLimits ? 99 : 6);
+  const i = input(S.ya), t = compute(i), saved = savedByReceipts(i), hasIncome = t.aggregate > 0 || t.loss > 0, plan = planOf(S.ya), pos = n => (BARS.indexOf(n.id) + 1 || 99), all = limits(i).sort((a, b) => pos(a) - pos(b)), top = all.filter(n => S.allLimits || pos(n) < 99 || plan[n.id] || (n.used && n.left));
   return `<div class="hero"><div class="top"><b>Resit Cukai</b>${yearPick()}</div>
   <p>${hasIncome ? `Tax saved by your ${S.ya} receipts` : `Claimed from your ${S.ya} receipts`}</p><p class="big">${rm(hasIncome ? saved : sen(S.receipts.filter(r => yaOf(r) === S.ya).reduce((s, r) => s + (t.counted.get(r.id) || 0), 0)), 0)}</p>
   <p class="soft">${hasIncome ? `Estimated tax for ${S.ya}: ${rm(t.tax)}` : 'Add your income to see how much tax this saves.'}</p>
   ${hasIncome ? '' : '<button class="btn alt" data-tab="tax">Add my income</button>'}
   <button class="btn main" data-act="camera">${icon('cam')}Snap a receipt</button><button class="btn alt" data-act="pick">Choose a photo or PDF</button></div>
-  <div class="body">${ruleNote()}${notices()}<section><h2>What you can still claim</h2>${canPlan() ? `<p class="soft">Thinking of buying something? Slide a bar to see what it does to your tax. To count for ${S.ya}, pay by 31 Dec ${S.ya}.</p><div id="plan" aria-live="polite">${planHtml()}</div>` : ''}<div>${top.map(limitRow).join('')}</div>
-  ${all.length > 6 ? `<button class="btn" data-act="all-limits">${S.allLimits ? 'Show fewer' : 'Show all reliefs'}</button>` : ''}<button class="btn" data-act="lookup">Can I claim this? Search</button></section></div>`;
+  <div class="body">${ruleNote()}${notices()}<section><h2>What you can still claim</h2>${canPlan() ? `<p class="key"><span><i class="actual"></i>Claimed</span><span><i class="thumb2"></i>Plan (slide this)</span></p><div id="plan" aria-live="polite">${planHtml()}</div>` : ''}<div>${top.map(limitRow).join('')}</div>
+  ${all.length > top.length || S.allLimits ? `<button class="btn" data-act="all-limits">${S.allLimits ? 'Show fewer' : 'Show all'}</button>` : ''}<button class="btn" data-act="lookup">Can I claim this? Search</button></section></div>`;
 }
 
 const stateOf = r => { const rr = rulesFor(yaOf(r)), e = eligibility(rr, r, S.profile); if (e.state !== 'yes') return { state: e.state, counts: 0 }; const t = compute(input(yaOf(r))), c = findCategory(rr, r.cat), counts = t.counted.get(r.id) || 0; return { counts, state: counts >= r.amount - .005 || (c.kind === 'asset' && counts) ? 'yes' : counts ? 'part' : 'full' }; };
@@ -245,7 +250,7 @@ async function saveDraft() {
   try { await store.save(r, d.isNew ? d.blob : null); } catch (e) { d.saving = false; throw e; }
   S.receipts = [...S.receipts.filter(x => x.id !== id), r]; S.ya = ya;
   // A planned purchase that has now been made should not be counted twice.
-  if (d.isNew && S.plans[ya]) { for (const n of limits(input(ya))) { const used = n.used - before.find(x => x.id === n.id).used; if (used > 0 && S.plans[ya][n.id]) S.plans[ya][n.id] = sen(Math.max(0, S.plans[ya][n.id] - used)); } await savePlan(); }
+  if (d.isNew && S.plans[ya]) { for (const n of limits(input(ya))) { const used = n.used - (before.find(x => x.id === n.id)?.used || 0); if (used > 0 && S.plans[ya][n.id]) S.plans[ya][n.id] = sen(Math.max(0, S.plans[ya][n.id] - used)); } await savePlan(); }
   if (S.receipts.length === 1) navigator.storage?.persist?.().catch(() => {});
   closeSheet(); toast('Receipt saved.');
 }
@@ -260,8 +265,13 @@ function lookupRows(q) {
 }
 const lookup = () => { openSheet('Can I claim this?', `<input id="look" type="search" placeholder="Try laptop, gym, dentist, petrol" aria-label="Search what you can claim"><div id="lookRows">${lookupRows('')}</div>`); };
 function limitSheet(id) {
-  const r = rulesFor(S.ya), n = r.groups.find(g => g.id === id) || findCategory(r, id), used = compute(input(S.ya)).used, kids = r.categories.filter(c => c.group === id), list = kids.length ? kids : [n];
-  openSheet(n.name, `<p>${rm(used[id] || 0)} used of ${rm(n.cap)} for ${S.ya}.${kids.some(c => c.cap && c.cap < n.cap) ? ' Some items have a lower limit of their own, so check it before you plan a large amount.' : ''}</p><div class="list">${list.map(c => `<div class="row"><span class="dot yes">${icon('yes')}</span><span><b style="white-space:normal">${esc(c.name)}</b><small>${esc([c.ask, c.hint].filter(Boolean).join(' '))}</small>${c.cap && kids.length ? `<small>Own limit: ${rm(c.cap)}</small>` : ''}</span></div>`).join('')}</div>`);
+  const r = rulesFor(S.ya), n = limits(input(S.ya)).find(x => x.id === id), c = findCategory(r, id), v = Math.min(n.left, planOf(S.ya)[id] || 0);
+  const list = id === 'biz_cost' ? r.business.expenses : id === 'biz_small' ? r.business.assets.filter(x => x.small) : c ? [c] : r.categories.filter(x => x.group === id), low = x => (x.cap && x.cap < n.cap) || x.pct < 100;
+  const about = { zakat: 'Zakat comes straight off your tax, ringgit for ringgit. The bar stops at the tax you owe.', cappedGift: 'These donations count up to 10% of your yearly income.', gift: c?.cap ? '' : 'There is no limit. The bar stops at your income for the year.', expense: 'The bar stops at your sales for the year.', allowance: `Items up to ${rm(r.business.small.each)} each are claimed in full in the year you buy them.` }[n.type] || '';
+  openSheet(n.name, `<p>${rm(n.used)} claimed${n.type === 'gift' && !c.cap ? '' : ` of ${rm(n.cap)}`} for ${S.ya}. ${about}</p>
+  ${canPlan() && n.left ? `<label class="field"><span>Plan to spend (RM)</span><input id="planAmount" data-plannum="${id}" inputmode="decimal" autocomplete="off" placeholder="0" value="${v || ''}"><small>Up to ${rm(n.left)} more can count.</small></label><button class="btn main" data-act="close">Done</button>` : ''}
+  ${list.some(low) ? '<p class="note">Some items below have a lower limit. Check it before you plan a large amount.</p>' : ''}
+  <div class="list">${list.map(x => `<div class="row"><span class="dot yes">${icon('yes')}</span><span><b style="white-space:normal">${esc(x.name)}</b><small>${esc([x.ask, x.hint].filter(Boolean).join(' '))}</small>${low(x) ? `<small><b>${x.pct ? `Only ${x.pct}% counts` : `Own limit: ${rm(x.cap)}`}</b></small>` : ''}</span></div>`).join('')}</div>`);
 }
 function changes(ya) {
   const r = R.all[ya]; saveSettings({ seenRules: Math.max(ya, S.settings.seenRules || 0) });
@@ -345,8 +355,8 @@ document.addEventListener('input', async e => {
   const t = e.target, d = S.draft;
   try {
     if (t.id === 'q') { S.q = t.value; $('#rows').innerHTML = rowsHtml(); }
-    else if (t.dataset.plan) setPlan(t.dataset.plan, +t.value, 'range');
-    else if (t.dataset.plannum) setPlan(t.dataset.plannum, clean(t.value), 'number');
+    else if (t.dataset.plan) slidePlan(t.dataset.plan, +t.value);
+    else if (t.dataset.plannum) setPlan(t.dataset.plannum, clean(t.value));
     else if (t.id === 'look') $('#lookRows').innerHTML = lookupRows(t.value);
     else if (t.dataset.year) { const k = t.dataset.year, v = clean(t.value); await saveYear(S.ya, k.startsWith('m-') ? { manual: { ...yearData(S.ya).manual, [k.slice(2)]: v } } : { [k]: v }); if ($('#result')) { $('#result').innerHTML = resultHtml(); $('#heroTax').innerHTML = heroTax(); } }
     else if (d && ['d-amount', 'd-share', 'd-shop'].includes(t.id)) { d[t.id.slice(2)] = t.id === 'd-shop' ? t.value : clean(t.value) ?? ''; $('#verdict').innerHTML = verdictHtml(d); $('#dupe').innerHTML = dupe(d) ? '<p class="note">You already saved a receipt with the same shop, date and amount.</p>' : ''; }
@@ -355,7 +365,7 @@ document.addEventListener('input', async e => {
 document.addEventListener('change', async e => {
   const t = e.target, d = S.draft, x = t.dataset;
   try {
-    if (x.plan || x.plannum) { if (x.plannum) setPlan(x.plannum, clean(t.value)); await savePlan(); }
+    if (x.plan || x.plannum) { if (x.plannum) t.value = setPlan(x.plannum, clean(t.value)) || ''; await savePlan(); }
     else if (t.id === 'ya') { S.ya = +t.value; render(); }
     else if (t.type === 'file') { const f = t.files[0]; t.value = ''; if (f) t.id === 'f-restore' ? await restoreZip(f) : await addFile(f); }
     else if (t.id === 'd-cat') { d.cat = t.value; d.answer = null; fixWho(); draftSheet(); }
@@ -365,6 +375,10 @@ document.addEventListener('change', async e => {
     else if (x.filed) { await saveYear(+x.filed, { filedYear: +t.value }); render(); }
     else if (x.hold) { await saveYear(+x.hold, { hold: t.checked }); render(); }
   } catch (err) { fail(err); }
+});
+document.addEventListener('keydown', async e => { // arrow keys move a plan by one step
+  const id = e.target.dataset?.plan, d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!id || !d) return;
+  e.preventDefault(); const n = limits(input(S.ya)).find(x => x.id === id); setPlan(id, (planOf(S.ya)[id] || 0) + d * stepOf(n.cap)); await savePlan().catch(fail);
 });
 sheet.addEventListener('cancel', e => { e.preventDefault(); acts.close(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (R && !sheet.open) render(); });
