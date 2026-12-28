@@ -83,7 +83,7 @@ const barText = (n, v) => (v ? `<b>+${rm(v)}</b> ` : '') + (n.left - v > 0.004 ?
 function limitRow(n) {
   const v = Math.min(n.left, planOf(S.ya)[n.id] || 0), move = canPlan() && n.left > 0;
   return `<div class="lim${n.used ? '' : ' none'}" id="b-${n.id}" style="--u:${n.used / n.cap};--p:${(n.used + v) / n.cap}"><button data-act="limit" data-id="${n.id}"><b>${esc(SHORT[n.id] || n.name)}</b><small id="t-${n.id}">${barText(n, v)}</small></button>
-  <div class="track">${move ? `<input type="range" id="p-${n.id}" data-plan="${n.id}" min="0" max="${n.cap}" step="any" value="${n.used + v}" aria-label="Plan for ${esc(n.name)}" aria-valuetext="${rm(v)} planned, ${rm(n.used)} claimed">` : '<span class="still"></span>'}<i class="actual"></i></div></div>`;
+  <div class="track">${move ? `<input type="range" id="p-${n.id}" data-plan="${n.id}" min="0" max="${n.cap}" step="any" value="${n.used + v}" aria-label="Plan for ${esc(n.name)}" aria-valuetext="${rm(v)} planned, ${rm(n.used)} claimed">` : '<span class="still"></span>'}<i class="actual"></i>${move ? `<i class="grab" data-grab="${n.id}"></i>` : ''}</div></div>`;
 }
 function setPlan(id, value) {
   const n = limits(input(S.ya)).find(x => x.id === id); if (!n) return;
@@ -376,6 +376,23 @@ document.addEventListener('change', async e => {
     else if (x.hold) { await saveYear(+x.hold, { hold: t.checked }); render(); }
   } catch (err) { fail(err); }
 });
+// The yellow point moves only when it is held and dragged sideways. Taps and scrolling leave it alone.
+let grab = null;
+document.addEventListener('pointerdown', e => {
+  const id = e.target.dataset?.grab; if (!id || !e.isPrimary || e.button) return;
+  const n = limits(input(S.ya)).find(x => x.id === id), was = Math.min(n.left, planOf(S.ya)[id] || 0);
+  grab = { id, was, cap: n.cap, from: n.used + was, x: e.clientX, y: e.clientY, width: $('#p-' + id).clientWidth - 28, on: false };
+  e.target.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove', e => {
+  if (!grab || !e.isPrimary) return;
+  const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+  if (!grab.on && Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) { grab = null; return; }
+  if (!grab.on && Math.abs(dx) < 8) return;
+  grab.on = true; slidePlan(grab.id, grab.from + dx / grab.width * grab.cap);
+});
+document.addEventListener('pointerup', async e => { const g = grab; if (!e.isPrimary) return; grab = null; if (g?.on) await savePlan().catch(fail); });
+document.addEventListener('pointercancel', e => { const g = grab; if (!e.isPrimary) return; grab = null; if (g?.on) setPlan(g.id, g.was); }); // the phone took over to scroll
 document.addEventListener('keydown', async e => { // arrow keys move a plan by one step
   const id = e.target.dataset?.plan, d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!id || !d) return;
   e.preventDefault(); const n = limits(input(S.ya)).find(x => x.id === id); setPlan(id, (planOf(S.ya)[id] || 0) + d * stepOf(n.cap)); await savePlan().catch(fail);

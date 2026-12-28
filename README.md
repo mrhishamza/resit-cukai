@@ -68,6 +68,7 @@ Points to confirm with LHDN or a tax agent:
 ## Tests
 
 - `npm test`: tax calculations, receipt parsing and rules files.
+- `node tests/touch.cjs`: a plan moves only when its point is dragged. Needs Playwright.
 - `node tests/plan.cjs`: the planning sliders. Needs Playwright.
 - `node tests/e2e.cjs <photo folder> <screenshot folder>`: the whole app on an emulated phone, with a simulated Google Drive. Needs Playwright and test photos.
 

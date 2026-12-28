@@ -90,3 +90,6 @@ input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;b
 input[type=range]::-moz-range-track{height:12px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line);background:linear-gradient(to right,var(--a) calc(14px + (100% - var(--k))*var(--u)),var(--sun) 0 calc(14px + (100% - var(--k))*var(--p)),var(--fill) 0)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:28px;height:28px;margin-top:-8px;border-radius:50%;background:var(--sun);border:3px solid var(--on);box-shadow:0 0 0 1px var(--line)}
 input[type=range]::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;border-radius:50%;background:var(--sun);border:3px solid var(--on)}
+.track input{pointer-events:none}
+.grab{position:absolute;top:-4px;width:44px;height:44px;left:calc((100% - var(--k))*var(--p) - 8px);border-radius:50%;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grab:active{cursor:grabbing;box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--sun) 60%,transparent)}
