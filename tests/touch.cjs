@@ -10,7 +10,7 @@ const port = 8124, srv = require('child_process').spawn('python3', ['-m', 'http.
   const swipe = async (x, y, dx, dy) => { await send('touchStart', x, y); for (let i = 1; i <= 12 && (dx || dy); i++) { await send('touchMove', x + dx * i / 12, y + dy * i / 12); await p.waitForTimeout(16); } await send('touchEnd'); await p.waitForTimeout(250); };
   // f = how far along the bar to touch, from 0 to 1
   const at = async f => { await p.locator('#p-sports').evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(80); const r = await p.locator('#p-sports').boundingBox(); return [r.x + 14 + (r.width - 28) * f, r.y + 18]; };
-  const planned = async () => +((await p.innerText('#t-sports')).match(/\+([\d,]+)/)?.[1] || '0').replace(',', '');
+  const planned = async () => +((await p.innerText('#t-sports')).match(/\+RM([\d,]+)/)?.[1] || '0').replace(',', '');
   const still = async (name, f, dx, dy) => { const a = await planned(), y0 = await at(f).then(([x, y]) => p.evaluate(() => scrollY).then(async s => (await swipe(x, y, dx, dy), s))), z = await planned(); if (a !== z) bad.push(`${name}: moved from RM${a} to RM${z}`); return Math.abs(await p.evaluate(() => scrollY) - y0); };
   for (const round of ['nothing planned', 'RM500 planned']) {
     const f = round[0] === 'n' ? 0 : .5;

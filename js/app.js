@@ -77,9 +77,9 @@ function planHtml() {
 }
 const BARS = ['biz_cost', 'biz_small', 'lifestyle', 'medical', 'sports', 'parents', 'education', 'tourism', 'gifts', 'zakat'];
 // Names short enough to stay on one line on a small phone.
-const SHORT = { parents: 'Parents', medical: 'Health, medical', education: 'Education', breastfeed: 'Breastfeeding', don_library: 'Library gift', green: 'EV and CCTV', childcare: 'Childcare', disabled_equip: 'Disability items', tourism: 'Attraction tickets', edmed_ins: 'Medical insurance', life: 'Life insurance', prs: 'Retirement (PRS)', housing_a: 'Home loan ≤500k', housing_b: 'Home loan ≤750k', don_gov: 'State gift', biz_small: 'Equipment', sspn: 'SSPN savings', socso_extra: 'Voluntary SOCSO' };
-// Claimed, then any plan, over the limit: "RM1,000 +500 / 2,500".
-const barText = (n, v) => { const c = findCategory(rulesFor(S.ya), n.id); return `${rm(n.used)}${v ? ` <b>+${rm(v).slice(2)}</b>` : ''} / ${n.type === 'gift' && !c?.cap ? 'no limit' : rm(n.cap).slice(2)}`; };
+const SHORT = { parents: 'Parents', breastfeed: 'Breastfeeding items', don_library: 'Library gift', green: 'EV charging and CCTV', childcare: 'Childcare', disabled_equip: 'Disability equipment', tourism: 'Attraction tickets', edmed_ins: 'Medical insurance', life: 'Life insurance', prs: 'Private retirement (PRS)', housing_a: 'Home loan (to 500k)', housing_b: 'Home loan (to 750k)', don_gov: 'Gift to government', biz_small: 'Business equipment', socso_extra: 'Voluntary SOCSO' };
+// Claimed over the limit, "RM1,000 / 2,500". With a plan, the total it would reach: "+RM1,500 / 2,500".
+const barText = (n, v) => { const c = findCategory(rulesFor(S.ya), n.id); return `${v ? `<b>+${rm(sen(n.used + v))}</b>` : rm(n.used)} / ${n.type === 'gift' && !c?.cap ? 'no limit' : rm(n.cap).slice(2)}`; };
 // One bar, two points: black = claimed (fixed), yellow = plan (moves).
 function limitRow(n) {
   const v = Math.min(n.left, planOf(S.ya)[n.id] || 0), move = canPlan() && n.left > 0;
