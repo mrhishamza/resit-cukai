@@ -157,11 +157,12 @@ function more() {
    ${years.length ? years.map(y => { const list = S.receipts.filter(x => yaOf(x) === y), k = Math.min(...list.map(x => keepUntil(x, ctx()))), d = S.years[y] || {}; return `<div class="note"><h3>${y}: ${list.length} receipt${list.length > 1 ? 's' : ''}</h3><p>${d.hold ? 'Kept until you turn this off.' : `Deleted after 31 Dec ${k}.${list.some(x => keepUntil(x, ctx()) > k) ? ' Equipment receipts stay longer.' : ''}`}</p><label class="field"><span>Year I filed this return</span><select data-filed="${y}">${Array.from({ length: Math.max(1, now - y) + 1 }, (_, i) => y + 1 + i).map(v => `<option ${v === (d.filedYear || y + 1) ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label class="tick"><input type="checkbox" data-hold="${y}" ${d.hold ? 'checked' : ''}>Do not delete (tax audit or appeal)</label></div>`; }).join('') : '<p class="soft">Your years appear here after you save a receipt.</p>'}</div></details>
   <details><summary>Tax rules</summary><div><p>${R.online ? 'Checked just now.' : R.checkedAt ? `Last checked ${nice(localDate(new Date(R.checkedAt)))}.` : ''} Rules last reviewed on ${nice(r.checked)}.</p>${R.problem ? `<p>${esc(R.problem)}</p>` : ''}
    ${[...R.years].reverse().map(y => `<button class="btn" data-act="changes" data-ya="${y}">What changed in ${y}</button>`).join('')}<button class="btn" data-act="recheck">Check for new rules</button></div></details>
-  <details><summary>About this app</summary><div><p>Resit Cukai is an independent helper. It is not made or approved by LHDN, and it does not file your tax return.</p><p>Your photos are read on your phone. They leave it only if you back up or share them.</p><p>Keep paper receipts for large claims, and ask LHDN or a licensed tax agent when a case is unusual.</p></div></details></section></div>`;
+  <details><summary>About this app</summary><div><p>Resit Cukai is an independent helper. It is not made or approved by LHDN, and it does not file your tax return.</p><p>Your photos are read on your phone. They leave it only if you back up or share them.</p><p>Keep paper receipts for large claims, and ask LHDN or a licensed tax agent when a case is unusual.</p><p><a href="privacy.html">Privacy policy</a></p></div></details></section></div>`;
 }
 
 function render() {
   view.innerHTML = { home, receipts, tax, more }[S.tab]();
+  if (S.tab === 'more' && drive.available()) drive.preload().catch(() => {}); // Google is contacted only from the backup screen
   $('#nav').innerHTML = [['home', 'Home', 'home'], ['receipts', 'Receipts', 'list'], ['', 'Snap', 'cam'], ['tax', 'My tax', 'tax'], ['more', 'More', 'more']].map(([t, l, i]) => t ? `<button data-tab="${t}" ${S.tab === t ? 'aria-current="page"' : ''}>${icon(i)}${l}</button>` : `<button class="snap" data-act="camera">${icon(i)}${l}</button>`).join('');
 }
 const go = t => { S.tab = t; render(); scrollTo(0, 0); };
@@ -327,7 +328,7 @@ async function syncDrive() {
 }
 
 // ---------- first run ----------
-const welcome = () => openSheet('Welcome to Resit Cukai', `<p>Snap a receipt and see at once if you can claim it on your income tax. Two quick questions first.</p><div id="prof">${profileForm()}</div>${S.profile.work !== 'business' ? num('salary', 'Monthly salary before deductions (RM)', yearData(S.ya).salary, 'Optional. It stays on your phone and is used to estimate your tax.') : ''}<button class="btn main" data-act="start">Start</button>`);
+const welcome = () => openSheet('Welcome to Resit Cukai', `<p>Snap a receipt and see at once if you can claim it on your income tax. Two quick questions first.</p><p><small>Your answers and receipts stay on this phone unless you back up or share them. <a href="privacy.html">Privacy policy</a></small></p><div id="prof">${profileForm()}</div>${S.profile.work !== 'business' ? num('salary', 'Monthly salary before deductions (RM)', yearData(S.ya).salary, 'Optional. It stays on your phone and is used to estimate your tax.') : ''}<button class="btn main" data-act="start">Start</button>`);
 const redrawProfile = () => { if (sheet.open && $('[data-act=start]')) { const y = sheet.scrollTop; welcome(); sheet.scrollTop = y; } else if ($('#prof')) $('#prof').innerHTML = profileForm(); };
 
 // ---------- events ----------
@@ -410,7 +411,6 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt
   try { R = await loadRules(store); } catch (e) { view.innerHTML = `<p class="boot">${esc(e.message)}</p>`; return; }
   try { await purge(); } catch (e) { fail(e); }
   render(); if (!S.settings.started) welcome();
-  if (drive.available()) drive.preload().catch(() => {});
   if (!framed && 'serviceWorker' in navigator) {
     await navigator.serviceWorker.register('sw.js').catch(e => console.warn(e)); await navigator.serviceWorker.ready;
     // Fetch the reading engine in the background, so it works offline too.

@@ -1,6 +1,6 @@
 // Keeps the app working offline. App files and tax rules: newest copy first. The large reading engine: saved copy first.
 const CACHE = 'resit-cukai-1';
-const SHELL = ['./', 'index.html', 'app.css', 'config.js', 'manifest.webmanifest', 'js/app.js', 'js/tax.js', 'js/parse.js', 'js/rules.js', 'js/store.js', 'js/image.js', 'js/zip.js', 'js/drive.js', 'fonts/figtree.woff2', 'icons/icon-192.png'];
+const SHELL = ['./', 'index.html', 'app.css', 'about.html', 'privacy.html', 'pages.css', 'config.js', 'manifest.webmanifest', 'js/app.js', 'js/tax.js', 'js/parse.js', 'js/rules.js', 'js/store.js', 'js/image.js', 'js/zip.js', 'js/drive.js', 'fonts/figtree.woff2', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('resit-cukai-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
